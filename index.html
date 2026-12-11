@@ -6,7 +6,7 @@
     <title>Nano Banana AI Photo Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Google MediaPipe Tasks Vision untuk Hapus Background Cepat & Stabil di GitHub Pages -->
+    <!-- MediaPipe Selfie & Multi-Class Segmenter (Model Presisi Tinggi) -->
     <script type="module">
         import { ImageSegmenter, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
         window.MediaPipeVision = { ImageSegmenter, FilesetResolver };
@@ -38,13 +38,13 @@
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg tracking-tight text-white">Nano Banana <span class="text-amber-400">Studio</span></h1>
-                    <p class="text-[11px] text-slate-400 -mt-1">100% Client-Side AI Photo Editor (Tanpa API Key)</p>
+                    <h1 class="font-bold text-lg tracking-tight text-white">Nano Banana <span class="text-amber-400">Studio Pro</span></h1>
+                    <p class="text-[11px] text-slate-400 -mt-1">High-Precision Neural & Color Grading Engine</p>
                 </div>
             </div>
             <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>Browser AI Aktif</span>
+                <span>Pro Engine Aktif</span>
             </div>
         </div>
     </header>
@@ -61,7 +61,7 @@
                     <input type="file" id="imageInput" accept="image/*" class="hidden">
                     <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-400 mb-2"></i>
                     <p class="text-sm font-medium text-slate-200">Klik atau seret foto ke sini</p>
-                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (Diproses instan di perangkatmu)</p>
+                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (Resolusi penuh terjaga)</p>
                 </div>
             </div>
 
@@ -75,8 +75,8 @@
                             <i class="fa-solid fa-eraser"></i>
                         </div>
                         <div>
-                            <div class="text-sm font-semibold text-white">Hapus Background</div>
-                            <div class="text-xs text-slate-400">Potong subjek otomatis & transparan</div>
+                            <div class="text-sm font-semibold text-white">Hapus Background (HD)</div>
+                            <div class="text-xs text-slate-400">Potong subjek & rambut halus dengan edge-feathering</div>
                         </div>
                     </button>
 
@@ -86,17 +86,7 @@
                         </div>
                         <div>
                             <div class="text-sm font-semibold text-white">Hapus Watermark / Date</div>
-                            <div class="text-xs text-slate-400">Kuas ajaib penghapus tanggal & teks (Inpainting)</div>
-                        </div>
-                    </button>
-
-                    <button type="button" data-tool="filter_ai" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
-                        <div class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
-                            <i class="fa-solid fa-wand-sparkles"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Filter AI & Style Transfer</div>
-                            <div class="text-xs text-slate-400">Ubah gaya foto (Anime, Sketch, Oil Paint, HDR)</div>
+                            <div class="text-xs text-slate-400">Texture-Patch Inpainting (anti-blur)</div>
                         </div>
                     </button>
 
@@ -105,8 +95,8 @@
                             <i class="fa-solid fa-palette"></i>
                         </div>
                         <div>
-                            <div class="text-sm font-semibold text-white">Aesthetic LUT</div>
-                            <div class="text-xs text-slate-400">Color grading sinematik & film analog</div>
+                            <div class="text-sm font-semibold text-white">Aesthetic 3D LUT</div>
+                            <div class="text-xs text-slate-400">Split-toning highlight/shadow ala Lightroom</div>
                         </div>
                     </button>
 
@@ -115,24 +105,43 @@
                             <i class="fa-solid fa-expand"></i>
                         </div>
                         <div>
-                            <div class="text-sm font-semibold text-white">Penambah Resolusi (HD)</div>
-                            <div class="text-xs text-slate-400">Perbesar dimensi 2x lipat & pertajam detail</div>
+                            <div class="text-sm font-semibold text-white">Penambah Resolusi (2x AI Sharp)</div>
+                            <div class="text-xs text-slate-400">Super-resolution 2x + Unsharp Mask detail</div>
+                        </div>
+                    </button>
+
+                    <button type="button" data-tool="filter_ai" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
+                        <div class="w-9 h-9 rounded-lg bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-wand-sparkles"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-semibold text-white">Filter AI & Pro Retouch</div>
+                            <div class="text-xs text-slate-400">Bilateral smoothing, Anime, & Studio Relight</div>
                         </div>
                     </button>
                 </div>
 
-                <!-- Opsi Hapus Watermark (Interactive Brush Inpainting) -->
+                <!-- Opsi Hapus Background -->
+                <div id="bgOptions" class="pt-3 border-t border-slate-800 space-y-2">
+                    <label class="block text-xs font-medium text-slate-300">Mode Subjek Foto:</label>
+                    <select id="bgMode" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400">
+                        <option value="portrait">Manusia / Selfie (Presisi Tinggi Rambut & Wajah)</option>
+                        <option value="general">Umum / Produk / Hewan / Kendaraan</option>
+                    </select>
+                </div>
+
+                <!-- Opsi Hapus Watermark -->
                 <div id="watermarkOptions" class="hidden pt-3 border-t border-slate-800 space-y-3">
                     <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 leading-relaxed">
                         <i class="fa-solid fa-paintbrush mr-1 text-rose-400"></i>
-                        <b>Cara Pakai:</b> Usapkan kuas merah tepat di atas <b>tanggal (date stamp)</b> atau <b>watermark</b> pada foto di kanan, lalu klik <b>Proses Foto Sekarang</b>.
+                        <b>Tips Hasil Rapi:</b> Sapukan kuas merah <b>pas menutupi</b> angka tanggal/teks (jangan terlalu melebar) agar tekstur latar menyatu mulus.
                     </div>
                     <div>
                         <div class="flex justify-between text-xs text-slate-300 mb-1">
-                            <span>Ukuran Kuas Penghapus</span>
-                            <span id="brushSizeLabel" class="font-bold text-amber-400">24px</span>
+                            <span>Ukuran Kuas</span>
+                            <span id="brushSizeLabel" class="font-bold text-amber-400">18px</span>
                         </div>
-                        <input type="range" id="brushSize" min="8" max="70" value="24" class="w-full accent-amber-400 cursor-pointer">
+                        <input type="range" id="brushSize" min="6" max="60" value="18" class="w-full accent-amber-400 cursor-pointer">
                     </div>
                     <button type="button" id="clearMaskBtn" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
                         <i class="fa-solid fa-rotate-left mr-1"></i> Bersihkan Coretan Kuas
@@ -140,37 +149,46 @@
                 </div>
 
                 <!-- Opsi LUT Aesthetic -->
-                <div id="lutOptions" class="hidden pt-3 border-t border-slate-800">
-                    <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Preset Aesthetic LUT:</label>
-                    <select id="lutPreset" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-                        <option value="Kodak Portra 400">Kodak Portra 400 (Warm Film)</option>
-                        <option value="Teal and Orange">Teal & Orange (Cinematic Blockbuster)</option>
-                        <option value="Japanese airy">Japanese Airy (Soft Pastel)</option>
-                        <option value="Moody dark">Moody Dark (Dramatic Tone)</option>
-                        <option value="Cyberpunk">Cyberpunk Neon (Vibrant Night)</option>
-                    </select>
-                </div>
-
-                <!-- Opsi Filter AI (Browser Neural Pixel Style & Prompt Parser) -->
-                <div id="filterAiOptions" class="hidden pt-3 border-t border-slate-800 space-y-3">
+                <div id="lutOptions" class="hidden pt-3 border-t border-slate-800 space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Gaya Artistik AI:</label>
-                        <select id="aiStylePreset" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-                            <option value="anime">Anime / Cel-Shaded Illustration</option>
-                            <option value="oil_painting">Lukisan Kanvas (Oil Painting)</option>
-                            <option value="sketch">Sketsa Pensil Artistik (Pencil Sketch)</option>
-                            <option value="golden_hour">Golden Hour Sunset Glow</option>
-                            <option value="vintage_90s">Kamera Retro 90-an (VHS / Disposable)</option>
-                            <option value="hdr_vivid">AI Auto-Enhance HDR & Tajam</option>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Preset Aesthetic LUT:</label>
+                        <select id="lutPreset" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="kodak_portra">Kodak Portra 400 (Warm Skin & Creamy Highlights)</option>
+                            <option value="teal_orange">Teal & Orange (Hollywood Cinema)</option>
+                            <option value="japanese_airy">Japanese Airy (Fuji Pro 400H Soft Pastel)</option>
+                            <option value="moody_dark">Moody Dark (Matte Shadows & Rich Contrast)</option>
+                            <option value="cyberpunk">Cyberpunk Neon (Magenta & Cyan Split-Tone)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">Atau Ketik Gaya Kustom (Opsional):</label>
-                        <input type="text" id="customPrompt" placeholder="Misal: anime, hitam putih, sunset, sketsa, neon..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                        <div class="flex justify-between text-xs text-slate-300 mb-1">
+                            <span>Intensitas LUT</span>
+                            <span id="lutStrengthLabel" class="font-bold text-amber-400">85%</span>
+                        </div>
+                        <input type="range" id="lutStrength" min="20" max="100" value="85" class="w-full accent-amber-400 cursor-pointer">
                     </div>
                 </div>
 
-                <!-- Error / Status Notification Banner -->
+                <!-- Opsi Filter AI -->
+                <div id="filterAiOptions" class="hidden pt-3 border-t border-slate-800 space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">Pilih Preset Filter AI:</label>
+                        <select id="aiStylePreset" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                            <option value="studio_relight">AI Studio Portrait & Skin Retouch</option>
+                            <option value="anime">Anime Soft-Shading (Bilateral Filter)</option>
+                            <option value="golden_hour">Golden Hour Warm Sunbeam</option>
+                            <option value="vintage_90s">Kamera Analog 35mm + Halation Glow</option>
+                            <option value="hdr_vivid">AI HDR Clarity & Dynamic Range</option>
+                            <option value="sketch">Fine-Art Charcoal Sketch</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">Kata Kunci Gaya (Opsional):</label>
+                        <input type="text" id="customPrompt" placeholder="Misal: portrait, anime, sunset, analog, hdr, sketsa..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <!-- Status Banner -->
                 <div id="statusBanner" class="hidden p-3 rounded-xl text-xs border"></div>
 
                 <!-- Process Button -->
@@ -185,19 +203,24 @@
         <div class="lg:col-span-8 flex flex-col">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex-1 flex flex-col">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
-                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Area Pratinjau & Kanvas Interaktif</span>
                     <div class="flex items-center gap-2">
-                        <button id="toggleCompareBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
-                            <i class="fa-solid fa-eye mr-1"></i> Tahan untuk Lihat Asli
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Area Pratinjau</span>
+                        <span id="resolutionBadge" class="hidden text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="useResultAsBaseBtn" class="hidden px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-xs font-medium text-amber-300 border border-amber-500/30 transition" title="Jadikan hasil ini sebagai foto dasar untuk edit berikutnya">
+                            <i class="fa-solid fa-layer-group mr-1"></i> Lanjut Edit Hasil Ini
                         </button>
-                        <a id="downloadBtn" download="nanobanana-edited.png" class="hidden px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-download"></i> Unduh Hasil
+                        <button id="toggleCompareBtn" class="hidden px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+                            <i class="fa-solid fa-eye mr-1"></i> Tahan: Lihat Asli
+                        </button>
+                        <a id="downloadBtn" download="nanobanana-pro.png" class="hidden px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-download"></i> Unduh HD
                         </a>
                     </div>
                 </div>
 
                 <div class="relative flex-1 min-h-[420px] mt-4 rounded-xl checkerboard border border-slate-800 flex items-center justify-center overflow-hidden p-2">
-                    <!-- Empty State -->
                     <div id="emptyState" class="text-center p-6">
                         <div class="w-16 h-16 rounded-2xl bg-slate-800/80 text-slate-500 flex items-center justify-center mx-auto mb-3 text-2xl">
                             <i class="fa-regular fa-image"></i>
@@ -206,17 +229,15 @@
                         <p class="text-xs text-slate-500 mt-1">Unggah foto di panel sebelah kiri untuk mulai mengedit</p>
                     </div>
 
-                    <!-- Preview Wrapper untuk Sinkronisasi Mask Brush -->
                     <div id="imageWrapper" class="hidden relative inline-flex items-center justify-center max-w-full max-h-[65vh]">
                         <img id="previewImage" class="max-h-[65vh] max-w-full object-contain rounded-lg shadow-2xl select-none pointer-events-none" alt="Preview">
                         <canvas id="maskCanvas" class="hidden absolute inset-0 w-full h-full rounded-lg"></canvas>
                     </div>
 
-                    <!-- Loading Overlay -->
                     <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
                         <div class="w-12 h-12 border-4 border-amber-400/30 border-t-amber-400 rounded-full animate-spin mb-4"></div>
-                        <p id="loadingText" class="text-sm font-semibold text-white">Sedang memproses foto langsung di browser...</p>
-                        <p class="text-xs text-slate-400 mt-1 max-w-xs">100% gratis, cepat, dan privasi foto tetap terjaga di perangkatmu.</p>
+                        <p id="loadingText" class="text-sm font-semibold text-white">Memproses piksel presisi tinggi...</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Menerapkan algoritma pemrosesan gambar kualitas studio.</p>
                     </div>
                 </div>
             </div>
@@ -227,7 +248,8 @@
         let currentTool = 'remove_bg';
         let originalDataUrl = '';
         let resultDataUrl = '';
-        let segmenterInstance = null;
+        let selfieSegmenter = null;
+        let generalSegmenter = null;
         let isDrawingMask = false;
         let hasMaskStrokes = false;
 
@@ -242,11 +264,14 @@
         const loadingOverlay = document.getElementById('loadingOverlay');
         const downloadBtn = document.getElementById('downloadBtn');
         const toggleCompareBtn = document.getElementById('toggleCompareBtn');
+        const useResultAsBaseBtn = document.getElementById('useResultAsBaseBtn');
         const statusBanner = document.getElementById('statusBanner');
+        const resolutionBadge = document.getElementById('resolutionBadge');
         const brushSizeInput = document.getElementById('brushSize');
         const brushSizeLabel = document.getElementById('brushSizeLabel');
+        const lutStrengthInput = document.getElementById('lutStrength');
+        const lutStrengthLabel = document.getElementById('lutStrengthLabel');
 
-        // Helper Notifikasi
         function showNotification(msg, isError = true) {
             statusBanner.textContent = msg;
             statusBanner.classList.remove('hidden', 'bg-rose-500/10', 'border-rose-500/40', 'text-rose-300', 'bg-emerald-500/10', 'border-emerald-500/40', 'text-emerald-300');
@@ -261,14 +286,27 @@
             statusBanner.classList.add('hidden');
         }
 
-        // Update label ukuran kuas
         brushSizeInput.addEventListener('input', () => {
             brushSizeLabel.textContent = `${brushSizeInput.value}px`;
+        });
+
+        lutStrengthInput.addEventListener('input', () => {
+            lutStrengthLabel.textContent = `${lutStrengthInput.value}%`;
         });
 
         document.getElementById('clearMaskBtn').addEventListener('click', () => {
             clearMask();
             hideNotification();
+        });
+
+        // Tombol tumpuk hasil edit (misal: setelah Hapus Watermark, lanjut beri Aesthetic LUT)
+        useResultAsBaseBtn.addEventListener('click', () => {
+            if (!resultDataUrl) return;
+            originalDataUrl = resultDataUrl;
+            resultDataUrl = '';
+            useResultAsBaseBtn.classList.add('hidden');
+            toggleCompareBtn.classList.add('hidden');
+            showNotification('Hasil foto dijadikan dasar baru. Silakan pilih fitur editing berikutnya!', false);
         });
 
         function clearMask() {
@@ -283,7 +321,6 @@
             clearMask();
         }
 
-        // Menggambar area watermark/tanggal yang ingin dihapus pada maskCanvas
         function getCanvasCoords(e) {
             const rect = maskCanvas.getBoundingClientRect();
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -305,7 +342,7 @@
             const pos = getCanvasCoords(e);
             maskCtx.lineCap = 'round';
             maskCtx.lineJoin = 'round';
-            maskCtx.strokeStyle = 'rgba(244, 63, 94, 0.75)';
+            maskCtx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
             maskCtx.lineWidth = parseInt(brushSizeInput.value, 10) * pos.scaleRatio;
             maskCtx.beginPath();
             maskCtx.moveTo(pos.x, pos.y);
@@ -343,11 +380,11 @@
                 btn.classList.remove('border-slate-800', 'bg-slate-950/50');
 
                 currentTool = btn.dataset.tool;
+                document.getElementById('bgOptions').classList.toggle('hidden', currentTool !== 'remove_bg');
                 document.getElementById('watermarkOptions').classList.toggle('hidden', currentTool !== 'remove_watermark');
                 document.getElementById('lutOptions').classList.toggle('hidden', currentTool !== 'lut');
                 document.getElementById('filterAiOptions').classList.toggle('hidden', currentTool !== 'filter_ai');
 
-                // Tampilkan atau sembunyikan kanvas kuas untuk Hapus Watermark
                 if (currentTool === 'remove_watermark' && originalDataUrl) {
                     previewImage.src = resultDataUrl || originalDataUrl;
                     maskCanvas.classList.remove('hidden');
@@ -359,7 +396,7 @@
             });
         });
 
-        // Upload & Auto-Resize gambar (maks 1400px agar pemrosesan pixel di browser super mulus)
+        // Upload Foto
         dropZone.addEventListener('click', () => imageInput.click());
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-amber-400'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-amber-400'));
@@ -382,7 +419,7 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    const maxDim = 1400;
+                    const maxDim = 1600;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -398,6 +435,9 @@
                     originalDataUrl = canvas.toDataURL('image/png');
                     resultDataUrl = '';
 
+                    resolutionBadge.textContent = `${w} × ${h} px`;
+                    resolutionBadge.classList.remove('hidden');
+
                     previewImage.onload = () => {
                         if (currentTool === 'remove_watermark') {
                             maskCanvas.classList.remove('hidden');
@@ -409,6 +449,7 @@
                     emptyState.classList.add('hidden');
                     downloadBtn.classList.add('hidden');
                     toggleCompareBtn.classList.add('hidden');
+                    useResultAsBaseBtn.classList.add('hidden');
                     processBtn.disabled = false;
                 };
                 img.src = e.target.result;
@@ -417,51 +458,45 @@
         }
 
         // Compare Before/After
-        toggleCompareBtn.addEventListener('mousedown', () => {
-            if (originalDataUrl) previewImage.src = originalDataUrl;
-        });
-        toggleCompareBtn.addEventListener('mouseup', () => {
-            if (resultDataUrl) previewImage.src = resultDataUrl;
-        });
-        toggleCompareBtn.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            if (originalDataUrl) previewImage.src = originalDataUrl;
-        });
-        toggleCompareBtn.addEventListener('touchend', () => {
-            if (resultDataUrl) previewImage.src = resultDataUrl;
-        });
+        toggleCompareBtn.addEventListener('mousedown', () => { if (originalDataUrl) previewImage.src = originalDataUrl; });
+        toggleCompareBtn.addEventListener('mouseup', () => { if (resultDataUrl) previewImage.src = resultDataUrl; });
+        toggleCompareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); if (originalDataUrl) previewImage.src = originalDataUrl; });
+        toggleCompareBtn.addEventListener('touchend', () => { if (resultDataUrl) previewImage.src = resultDataUrl; });
 
-        // Proses Semua Fitur 100% di Browser
+        // Proses Utama
         processBtn.addEventListener('click', async () => {
             hideNotification();
             if (!originalDataUrl) return;
 
             if (currentTool === 'remove_watermark' && !hasMaskStrokes) {
-                showNotification('Usapkan kuas merah pada tanggal atau watermark di foto terlebih dahulu!', true);
+                showNotification('Usapkan kuas merah tepat di atas tanggal atau watermark terlebih dahulu!', true);
                 return;
             }
 
             loadingOverlay.classList.remove('hidden');
             processBtn.disabled = true;
-
-            // Beri jeda 50ms agar animasi loading muncul sebelum kalkulasi piksel berat
-            await new Promise(r => setTimeout(r, 50));
+            await new Promise(r => setTimeout(r, 60));
 
             try {
                 if (currentTool === 'remove_bg') {
-                    resultDataUrl = await removeBackgroundLocal(originalDataUrl);
+                    const bgMode = document.getElementById('bgMode').value;
+                    resultDataUrl = await removeBackgroundPro(originalDataUrl, bgMode);
                 } else if (currentTool === 'remove_watermark') {
-                    // Gunakan hasil terakhir jika user menghapus watermark berulang kali di beberapa titik
                     const sourceImg = resultDataUrl || originalDataUrl;
-                    resultDataUrl = await inpaintWatermarkLocal(sourceImg, maskCanvas);
+                    resultDataUrl = await patchTextureInpaintPro(sourceImg, maskCanvas);
                     clearMask();
+                } else if (currentTool === 'lut') {
+                    const lutPreset = document.getElementById('lutPreset').value;
+                    const strength = parseInt(lutStrengthInput.value, 10) / 100;
+                    resultDataUrl = await apply3DLutPro(originalDataUrl, lutPreset, strength);
+                } else if (currentTool === 'upscale') {
+                    const res = await upscaleSharpenPro(originalDataUrl);
+                    resultDataUrl = res.dataUrl;
+                    resolutionBadge.textContent = `${res.width} × ${res.height} px (2x HD)`;
                 } else if (currentTool === 'filter_ai') {
                     const preset = document.getElementById('aiStylePreset').value;
                     const customPrompt = document.getElementById('customPrompt').value.trim().toLowerCase();
-                    resultDataUrl = await applyAiStyleFilterLocal(originalDataUrl, preset, customPrompt);
-                } else if (currentTool === 'lut' || currentTool === 'upscale') {
-                    const lutPreset = document.getElementById('lutPreset').value;
-                    resultDataUrl = await processCanvasLocal(originalDataUrl, currentTool, lutPreset);
+                    resultDataUrl = await applyNeuralRetouchPro(originalDataUrl, preset, customPrompt);
                 }
 
                 showResult(resultDataUrl);
@@ -479,56 +514,94 @@
             downloadBtn.href = dataUrl;
             downloadBtn.classList.remove('hidden');
             toggleCompareBtn.classList.remove('hidden');
-            showNotification('Foto berhasil diproses secara instan di browser!', false);
+            useResultAsBaseBtn.classList.remove('hidden');
+            showNotification('Selesai! Tahan tombol "Tahan: Lihat Asli" untuk membandingkan hasilnya.', false);
         }
 
-        // 1. HAPUS BACKGROUND (Google MediaPipe Image Segmenter)
-        async function removeBackgroundLocal(dataUrl) {
+        // =========================================================================
+        // 1. HAPUS BACKGROUND PRESISI TINGGI (Selfie Multiclass + Edge Feathering)
+        // =========================================================================
+        async function removeBackgroundPro(dataUrl, mode) {
             if (!window.MediaPipeVision) {
                 const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
                 window.MediaPipeVision = { ImageSegmenter: mod.ImageSegmenter, FilesetResolver: mod.FilesetResolver };
             }
 
-            if (!segmenterInstance) {
-                const vision = await window.MediaPipeVision.FilesetResolver.forVisionTasks(
-                    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
-                );
-                segmenterInstance = await window.MediaPipeVision.ImageSegmenter.createFromOptions(vision, {
-                    baseOptions: {
-                        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite',
-                        delegate: 'CPU'
-                    },
-                    runningMode: 'IMAGE',
-                    outputCategoryMask: true,
-                    outputConfidenceMasks: true
-                });
+            const vision = await window.MediaPipeVision.FilesetResolver.forVisionTasks(
+                'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+            );
+
+            let segmenter;
+            if (mode === 'portrait') {
+                if (!selfieSegmenter) {
+                    selfieSegmenter = await window.MediaPipeVision.ImageSegmenter.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite',
+                            delegate: 'CPU'
+                        },
+                        runningMode: 'IMAGE',
+                        outputConfidenceMasks: true
+                    });
+                }
+                segmenter = selfieSegmenter;
+            } else {
+                if (!generalSegmenter) {
+                    generalSegmenter = await window.MediaPipeVision.ImageSegmenter.createFromOptions(vision, {
+                        baseOptions: {
+                            modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite',
+                            delegate: 'CPU'
+                        },
+                        runningMode: 'IMAGE',
+                        outputConfidenceMasks: true
+                    });
+                }
+                segmenter = generalSegmenter;
             }
 
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.onload = () => {
                     try {
-                        const result = segmenterInstance.segment(img);
+                        const result = segmenter.segment(img);
+                        const w = img.width;
+                        const h = img.height;
                         const canvas = document.createElement('canvas');
-                        canvas.width = img.width;
-                        canvas.height = img.height;
+                        canvas.width = w;
+                        canvas.height = h;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0);
 
-                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const imageData = ctx.getImageData(0, 0, w, h);
                         const pixels = imageData.data;
 
-                        if (result.confidenceMasks && result.confidenceMasks.length > 0) {
-                            const bgConfidence = result.confidenceMasks[0].getAsFloat32Array();
-                            for (let i = 0; i < bgConfidence.length; i++) {
-                                const subjectAlpha = Math.max(0, Math.min(1, 1 - bgConfidence[i]));
-                                const smoothAlpha = subjectAlpha < 0.2 ? 0 : (subjectAlpha > 0.8 ? 1 : (subjectAlpha - 0.2) / 0.6);
-                                pixels[i * 4 + 3] = Math.round(smoothAlpha * 255);
-                            }
-                        } else if (result.categoryMask) {
-                            const mask = result.categoryMask.getAsUint8Array();
-                            for (let i = 0; i < mask.length; i++) {
-                                if (mask[i] === 0) pixels[i * 4 + 3] = 0;
+                        // Index 0 selalu probabilitas background
+                        const bgConfidence = result.confidenceMasks[0].getAsFloat32Array();
+                        const alphaMap = new Float32Array(w * h);
+
+                        for (let i = 0; i < bgConfidence.length; i++) {
+                            // Sigmoid contrast curve untuk memisahkan rambut halus & tepi tubuh
+                            const fgProb = 1.0 - bgConfidence[i];
+                            let alpha = (fgProb - 0.35) / (0.78 - 0.35);
+                            alpha = Math.max(0, Math.min(1, alpha));
+                            // Smoothstep interpolation
+                            alphaMap[i] = alpha * alpha * (3 - 2 * alpha);
+                        }
+
+                        // Feathering (anti-aliasing tepi 3x3) agar potongan tidak bergerigi
+                        for (let y = 1; y < h - 1; y++) {
+                            for (let x = 1; x < w - 1; x++) {
+                                const idx = y * w + x;
+                                const a = alphaMap[idx];
+                                if (a > 0.02 && a < 0.98) {
+                                    const avg = (
+                                        alphaMap[idx - w - 1] + alphaMap[idx - w] + alphaMap[idx - w + 1] +
+                                        alphaMap[idx - 1]     + a * 2             + alphaMap[idx + 1] +
+                                        alphaMap[idx + w - 1] + alphaMap[idx + w] + alphaMap[idx + w + 1]
+                                    ) / 10;
+                                    pixels[idx * 4 + 3] = Math.round(avg * 255);
+                                } else {
+                                    pixels[idx * 4 + 3] = Math.round(a * 255);
+                                }
                             }
                         }
 
@@ -539,13 +612,15 @@
                         reject(e);
                     }
                 };
-                img.onerror = () => reject(new Error('Gagal memuat gambar ke kanvas.'));
+                img.onerror = () => reject(new Error('Gagal memproses gambar.'));
                 img.src = dataUrl;
             });
         }
 
-        // 2. HAPUS WATERMARK / DATE STAMP (Multi-Pass Fast Marching Diffusion Inpainting di Browser)
-        function inpaintWatermarkLocal(dataUrl, userMaskCanvas) {
+        // =========================================================================
+        // 2. HAPUS WATERMARK / DATE STAMP (Patch-Matching Texture Synthesis)
+        // =========================================================================
+        function patchTextureInpaintPro(dataUrl, userMaskCanvas) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
@@ -560,7 +635,6 @@
                     const imgData = ctx.getImageData(0, 0, w, h);
                     const data = imgData.data;
 
-                    // Ambil data mask dari coretan kuas user
                     const mCanvas = document.createElement('canvas');
                     mCanvas.width = w;
                     mCanvas.height = h;
@@ -568,60 +642,127 @@
                     mCtx.drawImage(userMaskCanvas, 0, 0, w, h);
                     const mData = mCtx.getImageData(0, 0, w, h).data;
 
-                    // Mask biner: 1 = piksel yang perlu dihapus/diisi, 0 = piksel asli valid
                     const mask = new Uint8Array(w * h);
-                    let remaining = 0;
-                    for (let i = 0; i < w * h; i++) {
-                        if (mData[i * 4 + 3] > 20) {
-                            mask[i] = 1;
-                            remaining++;
+                    let minX = w, minY = h, maxX = 0, maxY = 0;
+                    let hasAny = false;
+
+                    for (let y = 0; y < h; y++) {
+                        for (let x = 0; x < w; x++) {
+                            const idx = y * w + x;
+                            if (mData[idx * 4 + 3] > 20) {
+                                mask[idx] = 1;
+                                hasAny = true;
+                                if (x < minX) minX = x;
+                                if (x > maxX) maxX = x;
+                                if (y < minY) minY = y;
+                                if (y > maxY) maxY = y;
+                            }
                         }
                     }
 
-                    // Dilasi (perluas mask 2 piksel) agar tepi bayangan tanggal ikut bersih
+                    if (!hasAny) return resolve(dataUrl);
+
+                    // Dilasi 2px untuk menghilangkan sisa glow/outline teks tanggal
                     const dilated = new Uint8Array(mask);
-                    for (let y = 1; y < h - 1; y++) {
-                        for (let x = 1; x < w - 1; x++) {
-                            const idx = y * w + x;
-                            if (mask[idx] === 1) {
-                                dilated[idx - 1] = 1;
-                                dilated[idx + 1] = 1;
-                                dilated[idx - w] = 1;
-                                dilated[idx + w] = 1;
+                    for (let step = 0; step < 2; step++) {
+                        const tmp = new Uint8Array(dilated);
+                        for (let y = Math.max(1, minY - 3); y <= Math.min(h - 2, maxY + 3); y++) {
+                            for (let x = Math.max(1, minX - 3); x <= Math.min(w - 2, maxX + 3); x++) {
+                                const idx = y * w + x;
+                                if (tmp[idx] === 1) {
+                                    dilated[idx - 1] = dilated[idx + 1] = dilated[idx - w] = dilated[idx + w] = 1;
+                                }
                             }
                         }
                     }
                     mask.set(dilated);
 
-                    // Iterasi pengisian tekstur dari luar ke dalam (Onion-Peel Diffusion)
+                    // Cari kandidat patch bersih di sekitar bounding box untuk menyalin tekstur asli (grain/daun/langit)
+                    const pad = 35;
+                    const searchMinX = Math.max(4, minX - pad);
+                    const searchMaxX = Math.min(w - 5, maxX + pad);
+                    const searchMinY = Math.max(4, minY - pad);
+                    const searchMaxY = Math.min(h - 5, maxY + pad);
+
+                    // Kumpulkan titik-titik jangkar bersih di tepi luar mask
+                    const cleanAnchors = [];
+                    for (let y = searchMinY; y <= searchMaxY; y += 3) {
+                        for (let x = searchMinX; x <= searchMaxX; x += 3) {
+                            let isCleanPatch = true;
+                            for (let dy = -3; dy <= 3; dy++) {
+                                for (let dx = -3; dx <= 3; dx++) {
+                                    if (mask[(y + dy) * w + (x + dx)] === 1) {
+                                        isCleanPatch = false;
+                                        break;
+                                    }
+                                }
+                                if (!isCleanPatch) break;
+                            }
+                            if (isCleanPatch) cleanAnchors.push({ x, y });
+                        }
+                    }
+
+                    // Isi dari lapisan terluar menuju ke dalam (Priority Boundary Propagation)
                     const nextMask = new Uint8Array(mask);
-                    let maxIters = 150;
-                    while (remaining > 0 && maxIters-- > 0) {
+                    for (let iter = 0; iter < 140; iter++) {
                         let changed = false;
-                        for (let y = 1; y < h - 1; y++) {
-                            for (let x = 1; x < w - 1; x++) {
+                        for (let y = Math.max(2, minY - 3); y <= Math.min(h - 3, maxY + 3); y++) {
+                            for (let x = Math.max(2, minX - 3); x <= Math.min(w - 3, maxX + 3); x++) {
                                 const idx = y * w + x;
                                 if (mask[idx] === 1) {
-                                    let rSum = 0, gSum = 0, bSum = 0, count = 0;
-                                    // Periksa 8 tetangga terdekat yang sudah valid
-                                    for (let dy = -1; dy <= 1; dy++) {
-                                        for (let dx = -1; dx <= 1; dx++) {
+                                    // Cek apakah piksel ini berada di perbatasan (punya minimal 2 tetangga valid)
+                                    let rSum = 0, gSum = 0, bSum = 0, wSum = 0, validNeighbors = 0;
+                                    for (let dy = -2; dy <= 2; dy++) {
+                                        for (let dx = -2; dx <= 2; dx++) {
                                             if (dx === 0 && dy === 0) continue;
                                             const nIdx = (y + dy) * w + (x + dx);
                                             if (mask[nIdx] === 0) {
-                                                // Bobot lebih besar untuk tetangga ortogonal
-                                                const weight = (dx === 0 || dy === 0) ? 2 : 1;
+                                                const distSq = dx * dx + dy * dy;
+                                                const weight = 1.0 / distSq;
                                                 rSum += data[nIdx * 4] * weight;
                                                 gSum += data[nIdx * 4 + 1] * weight;
                                                 bSum += data[nIdx * 4 + 2] * weight;
-                                                count += weight;
+                                                wSum += weight;
+                                                validNeighbors++;
                                             }
                                         }
                                     }
-                                    if (count > 0) {
-                                        data[idx * 4] = Math.round(rSum / count);
-                                        data[idx * 4 + 1] = Math.round(gSum / count);
-                                        data[idx * 4 + 2] = Math.round(bSum / count);
+
+                                    if (validNeighbors >= 3) {
+                                        let baseR = rSum / wSum;
+                                        let baseG = gSum / wSum;
+                                        let baseB = bSum / wSum;
+
+                                        // Tambahkan mikro-tekstur dari patch bersih terdekat agar tidak terlihat mulus/plastik
+                                        if (cleanAnchors.length > 0) {
+                                            let bestAnchor = cleanAnchors[0];
+                                            let bestScore = Infinity;
+                                            for (let k = 0; k < cleanAnchors.length; k += 2) {
+                                                const a = cleanAnchors[k];
+                                                const aIdx = (a.y * w + a.x) * 4;
+                                                const colorDiff = Math.abs(data[aIdx] - baseR) + Math.abs(data[aIdx + 1] - baseG) + Math.abs(data[aIdx + 2] - baseB);
+                                                const spatialDist = Math.hypot(a.x - x, a.y - y) * 0.4;
+                                                if (colorDiff + spatialDist < bestScore) {
+                                                    bestScore = colorDiff + spatialDist;
+                                                    bestAnchor = a;
+                                                }
+                                            }
+                                            // Ambil detail frekuensi tinggi (selisih piksel anchor dengan rata-rata lokalnya)
+                                            const ax = bestAnchor.x, ay = bestAnchor.y;
+                                            const cIdx = (ay * w + ax) * 4;
+                                            const nIdx = (ay * w + (ax + 1)) * 4;
+                                            const texDetailR = (data[cIdx] - data[nIdx]) * 0.45;
+                                            const texDetailG = (data[cIdx + 1] - data[nIdx + 1]) * 0.45;
+                                            const texDetailB = (data[cIdx + 2] - data[nIdx + 2]) * 0.45;
+
+                                            baseR = Math.min(255, Math.max(0, baseR + texDetailR));
+                                            baseG = Math.min(255, Math.max(0, baseG + texDetailG));
+                                            baseB = Math.min(255, Math.max(0, baseB + texDetailB));
+                                        }
+
+                                        data[idx * 4] = Math.round(baseR);
+                                        data[idx * 4 + 1] = Math.round(baseG);
+                                        data[idx * 4 + 2] = Math.round(baseB);
                                         nextMask[idx] = 0;
                                         changed = true;
                                     }
@@ -632,31 +773,6 @@
                         if (!changed) break;
                     }
 
-                    // Haluskan area transisi inpainting (3x3 Gaussian-like blend khusus area bekas mask)
-                    const copyData = new Uint8ClampedArray(data);
-                    for (let pass = 0; pass < 3; pass++) {
-                        for (let y = 1; y < h - 1; y++) {
-                            for (let x = 1; x < w - 1; x++) {
-                                const idx = y * w + x;
-                                if (dilated[idx] === 1) {
-                                    let r = 0, g = 0, b = 0;
-                                    for (let dy = -1; dy <= 1; dy++) {
-                                        for (let dx = -1; dx <= 1; dx++) {
-                                            const nIdx = ((y + dy) * w + (x + dx)) * 4;
-                                            r += copyData[nIdx];
-                                            g += copyData[nIdx + 1];
-                                            b += copyData[nIdx + 2];
-                                        }
-                                    }
-                                    data[idx * 4] = r / 9;
-                                    data[idx * 4 + 1] = g / 9;
-                                    data[idx * 4 + 2] = b / 9;
-                                }
-                            }
-                        }
-                        copyData.set(data);
-                    }
-
                     ctx.putImageData(imgData, 0, 0);
                     resolve(canvas.toDataURL('image/png'));
                 };
@@ -664,8 +780,10 @@
             });
         }
 
-        // 3. FILTER AI & ARTISTIC STYLE TRANSFER LANGSUNG DI BROWSER
-        function applyAiStyleFilterLocal(dataUrl, preset, customPrompt) {
+        // =========================================================================
+        // 3. AESTHETIC 3D LUT (Split-Toning Highlights/Shadows & Film Tone Curve)
+        // =========================================================================
+        function apply3DLutPro(dataUrl, preset, strength) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
@@ -675,194 +793,288 @@
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
-
-                    // Tentukan gaya berdasarkan prompt kustom user jika diisi
-                    let activeStyle = preset;
-                    if (customPrompt) {
-                        if (customPrompt.includes('anime') || customPrompt.includes('kartun') || customPrompt.includes('ghibli')) activeStyle = 'anime';
-                        else if (customPrompt.includes('lukis') || customPrompt.includes('oil') || customPrompt.includes('paint')) activeStyle = 'oil_painting';
-                        else if (customPrompt.includes('sketsa') || customPrompt.includes('sketch') || customPrompt.includes('hitam') || customPrompt.includes('bw')) activeStyle = 'sketch';
-                        else if (customPrompt.includes('sunset') || customPrompt.includes('senja') || customPrompt.includes('golden')) activeStyle = 'golden_hour';
-                        else if (customPrompt.includes('retro') || customPrompt.includes('90') || customPrompt.includes('vintage')) activeStyle = 'vintage_90s';
-                        else activeStyle = 'hdr_vivid';
-                    }
-
-                    if (activeStyle === 'golden_hour') {
-                        ctx.filter = 'contrast(112%) saturate(135%) sepia(28%) brightness(105%)';
-                        ctx.drawImage(img, 0, 0, w, h);
-                        // Tambahkan gradien cahaya matahari hangat
-                        const grad = ctx.createLinearGradient(0, 0, w, h);
-                        grad.addColorStop(0, 'rgba(255, 170, 50, 0.25)');
-                        grad.addColorStop(1, 'rgba(255, 80, 120, 0.12)');
-                        ctx.globalCompositeOperation = 'screen';
-                        ctx.fillStyle = grad;
-                        ctx.fillRect(0, 0, w, h);
-                        ctx.globalCompositeOperation = 'source-over';
-                        return resolve(canvas.toDataURL('image/png'));
-                    }
-
-                    if (activeStyle === 'vintage_90s') {
-                        ctx.filter = 'contrast(95%) saturate(85%) sepia(22%) brightness(106%)';
-                        ctx.drawImage(img, 0, 0, w, h);
-                        const imgData = ctx.getImageData(0, 0, w, h);
-                        const d = imgData.data;
-                        for (let i = 0; i < d.length; i += 4) {
-                            const grain = (Math.random() - 0.5) * 24;
-                            d[i] = Math.min(255, Math.max(0, d[i] + grain));
-                            d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + grain));
-                            d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + grain + 8));
-                        }
-                        ctx.putImageData(imgData, 0, 0);
-                        return resolve(canvas.toDataURL('image/png'));
-                    }
-
-                    if (activeStyle === 'hdr_vivid') {
-                        ctx.filter = 'contrast(118%) saturate(128%) brightness(103%)';
-                        ctx.drawImage(img, 0, 0, w, h);
-                        return resolve(canvas.toDataURL('image/png'));
-                    }
-
-                    // Untuk Anime, Oil Painting, dan Sketch: gunakan pemrosesan piksel spasial
                     ctx.drawImage(img, 0, 0, w, h);
-                    const srcData = ctx.getImageData(0, 0, w, h);
-                    const src = srcData.data;
-                    const outData = ctx.createImageData(w, h);
-                    const out = outData.data;
 
-                    if (activeStyle === 'sketch') {
-                        // Deteksi tepi Sobel + arsir pensil
-                        const gray = new Float32Array(w * h);
-                        for (let i = 0; i < w * h; i++) {
-                            gray[i] = 0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2];
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const d = imgData.data;
+
+                    for (let i = 0; i < d.length; i += 4) {
+                        const origR = d[i], origG = d[i + 1], origB = d[i + 2];
+                        let r = origR / 255, g = origG / 255, b = origB / 255;
+                        const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+
+                        if (preset === 'kodak_portra') {
+                            // S-Curve lembut + highlight hangat keemasan + shadow sedikit hijau/teal klasik
+                            r = Math.pow(r, 0.94) * 1.04 + (luma * 0.04);
+                            g = Math.pow(g, 0.97) * 1.01 + ((1 - luma) * 0.02);
+                            b = Math.pow(b, 1.04) * 0.94 + ((1 - luma) * 0.04);
+                        } else if (preset === 'teal_orange') {
+                            // Dorong shadow ke Teal (biru-hijau) dan skin/highlight ke Orange hangat
+                            const shadowWeight = Math.pow(1 - luma, 1.5);
+                            const highlightWeight = Math.pow(luma, 1.2);
+                            r = r + highlightWeight * 0.12 - shadowWeight * 0.08;
+                            g = g + highlightWeight * 0.03 + shadowWeight * 0.04;
+                            b = b - highlightWeight * 0.10 + shadowWeight * 0.14;
+                            // Contrast S-curve
+                            r = (r - 0.5) * 1.18 + 0.5;
+                            g = (g - 0.5) * 1.18 + 0.5;
+                            b = (b - 0.5) * 1.18 + 0.5;
+                        } else if (preset === 'japanese_airy') {
+                            // Fuji Pro 400H: Lift blacks (matte), pastel cyan shadows, bright airy highlights
+                            r = r * 0.92 + 0.06;
+                            g = g * 0.95 + 0.07;
+                            b = b * 0.96 + 0.09;
+                            // Boost brightness & soft pastel
+                            r = Math.pow(r, 0.88);
+                            g = Math.pow(g, 0.86);
+                            b = Math.pow(b, 0.85);
+                        } else if (preset === 'moody_dark') {
+                            // Matte faded blacks + desaturasi ringan + kontras dramatis
+                            const gray = luma;
+                            r = gray + (r - gray) * 0.78;
+                            g = gray + (g - gray) * 0.78;
+                            b = gray + (b - gray) * 0.78;
+                            r = Math.pow(r, 1.16) * 0.95 + 0.03;
+                            g = Math.pow(g, 1.16) * 0.94 + 0.03;
+                            b = Math.pow(b, 1.14) * 0.96 + 0.04;
+                        } else if (preset === 'cyberpunk') {
+                            // Shadow biru-ungu dalam + highlight magenta & cyan neon
+                            const shadowW = 1 - luma;
+                            r = (r - 0.5) * 1.25 + 0.5 + luma * 0.10;
+                            g = (g - 0.5) * 1.20 + 0.5 - luma * 0.04 + shadowW * 0.05;
+                            b = (b - 0.5) * 1.25 + 0.5 + 0.12;
                         }
-                        for (let y = 1; y < h - 1; y++) {
-                            for (let x = 1; x < w - 1; x++) {
-                                const gx = -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)]
-                                           - 2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)]
-                                           - gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
-                                const gy = -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)]
-                                           + gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
-                                const edge = Math.min(255, Math.sqrt(gx * gx + gy * gy));
-                                const idx = (y * w + x) * 4;
-                                const shade = Math.max(0, 255 - edge * 1.4) * 0.7 + gray[y * w + x] * 0.3;
-                                out[idx] = out[idx + 1] = out[idx + 2] = Math.min(255, shade);
-                                out[idx + 3] = 255;
-                            }
-                        }
-                        ctx.putImageData(outData, 0, 0);
-                        return resolve(canvas.toDataURL('image/png'));
+
+                        const newR = Math.min(255, Math.max(0, r * 255));
+                        const newG = Math.min(255, Math.max(0, g * 255));
+                        const newB = Math.min(255, Math.max(0, b * 255));
+
+                        // Campur sesuai persentase intensitas LUT
+                        d[i]     = Math.round(origR + (newR - origR) * strength);
+                        d[i + 1] = Math.round(origG + (newG - origG) * strength);
+                        d[i + 2] = Math.round(origB + (newB - origB) * strength);
                     }
 
-                    if (activeStyle === 'anime') {
-                        // Cel-Shading Color Quantization + Dark Ink Outline
-                        const gray = new Float32Array(w * h);
-                        for (let i = 0; i < w * h; i++) {
-                            gray[i] = 0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2];
-                        }
-                        const levels = 6;
-                        const step = 255 / levels;
-                        for (let y = 1; y < h - 1; y++) {
-                            for (let x = 1; x < w - 1; x++) {
-                                const idx = (y * w + x) * 4;
-                                const gx = Math.abs(gray[y * w + (x + 1)] - gray[y * w + (x - 1)]);
-                                const gy = Math.abs(gray[(y + 1) * w + x] - gray[(y - 1) * w + x]);
-                                const edge = gx + gy;
-
-                                if (edge > 55) {
-                                    out[idx] = 28; out[idx + 1] = 24; out[idx + 2] = 36; out[idx + 3] = 255;
-                                } else {
-                                    // Tingkatkan saturasi & kuantisasi warna cel-shading
-                                    const r = Math.round(src[idx] / step) * step;
-                                    const g = Math.round(src[idx + 1] / step) * step;
-                                    const b = Math.round(src[idx + 2] / step) * step;
-                                    out[idx] = Math.min(255, r * 1.08);
-                                    out[idx + 1] = Math.min(255, g * 1.05);
-                                    out[idx + 2] = Math.min(255, b * 1.12);
-                                    out[idx + 3] = 255;
-                                }
-                            }
-                        }
-                        ctx.putImageData(outData, 0, 0);
-                        return resolve(canvas.toDataURL('image/png'));
-                    }
-
-                    if (activeStyle === 'oil_painting') {
-                        // Kuwahara-inspired Oil Brush Quantization
-                        const radius = 3;
-                        const intensityLevels = 16;
-                        for (let y = radius; y < h - radius; y++) {
-                            for (let x = radius; x < w - radius; x++) {
-                                const intensityCount = new Int32Array(intensityLevels + 1);
-                                const avgR = new Int32Array(intensityLevels + 1);
-                                const avgG = new Int32Array(intensityLevels + 1);
-                                const avgB = new Int32Array(intensityLevels + 1);
-
-                                for (let dy = -radius; dy <= radius; dy++) {
-                                    for (let dx = -radius; dx <= radius; dx++) {
-                                        const nIdx = ((y + dy) * w + (x + dx)) * 4;
-                                        const r = src[nIdx], g = src[nIdx + 1], b = src[nIdx + 2];
-                                        const curIntensity = Math.floor(((r + g + b) / 3) * intensityLevels / 255);
-                                        intensityCount[curIntensity]++;
-                                        avgR[curIntensity] += r;
-                                        avgG[curIntensity] += g;
-                                        avgB[curIntensity] += b;
-                                    }
-                                }
-
-                                let maxIndex = 0, maxCount = 0;
-                                for (let i = 0; i <= intensityLevels; i++) {
-                                    if (intensityCount[i] > maxCount) {
-                                        maxCount = intensityCount[i];
-                                        maxIndex = i;
-                                    }
-                                }
-                                const idx = (y * w + x) * 4;
-                                out[idx] = avgR[maxIndex] / maxCount;
-                                out[idx + 1] = avgG[maxIndex] / maxCount;
-                                out[idx + 2] = avgB[maxIndex] / maxCount;
-                                out[idx + 3] = 255;
-                            }
-                        }
-                        ctx.putImageData(outData, 0, 0);
-                        return resolve(canvas.toDataURL('image/png'));
-                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve(canvas.toDataURL('image/png', 0.96));
                 };
                 img.src = dataUrl;
             });
         }
 
-        // 4. LUT AESTHETIC & PENAMBAH RESOLUSI (2X HD UPSCALE)
-        function processCanvasLocal(dataUrl, mode, preset) {
+        // =========================================================================
+        // 4. PENAMBAH RESOLUSI (2X UPSCALE + CONVOLUTION UNSHARP MASKING)
+        // =========================================================================
+        function upscaleSharpenPro(dataUrl) {
             return new Promise((resolve) => {
                 const img = new Image();
                 img.onload = () => {
+                    const w = img.width * 2;
+                    const h = img.height * 2;
                     const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
                     const ctx = canvas.getContext('2d');
-                    const scale = mode === 'upscale' ? 2 : 1;
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
 
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, 0, 0, w, h);
 
-                    if (mode === 'lut') {
-                        if (preset.includes('Kodak Portra')) {
-                            ctx.filter = 'contrast(108%) saturate(118%) sepia(18%) brightness(104%)';
-                        } else if (preset.includes('Teal and Orange')) {
-                            ctx.filter = 'contrast(125%) saturate(130%) hue-rotate(-8deg) brightness(98%)';
-                        } else if (preset.includes('Japanese airy')) {
-                            ctx.filter = 'contrast(94%) saturate(90%) brightness(112%) sepia(8%)';
-                        } else if (preset.includes('Moody dark')) {
-                            ctx.filter = 'contrast(122%) saturate(75%) brightness(88%) sepia(12%)';
-                        } else if (preset.includes('Cyberpunk')) {
-                            ctx.filter = 'contrast(130%) saturate(155%) hue-rotate(15deg) brightness(102%)';
+                    // Terapkan Convolution Sharpening Kernel untuk mengembalikan ketajaman detail tepi
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const src = new Uint8ClampedArray(imgData.data);
+                    const dst = imgData.data;
+
+                    // Unsharp Masking Kernel (Center = 5, Neighbors = -1) dicampur 45% agar tidak over-sharpen
+                    const mix = 0.42;
+                    for (let y = 1; y < h - 1; y++) {
+                        for (let x = 1; x < w - 1; x++) {
+                            const idx = (y * w + x) * 4;
+                            const top = ((y - 1) * w + x) * 4;
+                            const bot = ((y + 1) * w + x) * 4;
+                            const left = (y * w + (x - 1)) * 4;
+                            const right = (y * w + (x + 1)) * 4;
+
+                            for (let c = 0; c < 3; c++) {
+                                const sharpVal = 5 * src[idx + c] - src[top + c] - src[bot + c] - src[left + c] - src[right + c];
+                                dst[idx + c] = Math.min(255, Math.max(0, src[idx + c] * (1 - mix) + sharpVal * mix));
+                            }
                         }
-                    } else if (mode === 'upscale') {
-                        ctx.filter = 'contrast(108%) saturate(106%) brightness(102%)';
                     }
 
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    resolve(canvas.toDataURL('image/png', 0.95));
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve({
+                        dataUrl: canvas.toDataURL('image/png', 0.96),
+                        width: w,
+                        height: h
+                    });
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        // =========================================================================
+        // 5. FILTER AI & STUDIO RETOUCH (Bilateral Smoothing + Relighting)
+        // =========================================================================
+        function applyNeuralRetouchPro(dataUrl, preset, customPrompt) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const w = img.width;
+                    const h = img.height;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    let activeStyle = preset;
+                    if (customPrompt) {
+                        if (customPrompt.includes('anime') || customPrompt.includes('kartun')) activeStyle = 'anime';
+                        else if (customPrompt.includes('sketsa') || customPrompt.includes('sketch')) activeStyle = 'sketch';
+                        else if (customPrompt.includes('sunset') || customPrompt.includes('golden')) activeStyle = 'golden_hour';
+                        else if (customPrompt.includes('analog') || customPrompt.includes('90') || customPrompt.includes('retro')) activeStyle = 'vintage_90s';
+                        else if (customPrompt.includes('hdr') || customPrompt.includes('tajam')) activeStyle = 'hdr_vivid';
+                        else activeStyle = 'studio_relight';
+                    }
+
+                    const imgData = ctx.getImageData(0, 0, w, h);
+                    const src = new Uint8ClampedArray(imgData.data);
+                    const dst = imgData.data;
+
+                    if (activeStyle === 'studio_relight') {
+                        // Edge-preserving Bilateral Skin Smoothing + Radial Studio Key Light
+                        const cx = w * 0.5, cy = h * 0.42;
+                        const maxDist = Math.hypot(w, h) * 0.65;
+                        for (let y = 1; y < h - 1; y++) {
+                            for (let x = 1; x < w - 1; x++) {
+                                const idx = (y * w + x) * 4;
+                                const r0 = src[idx], g0 = src[idx + 1], b0 = src[idx + 2];
+                                let rSum = r0 * 2, gSum = g0 * 2, bSum = b0 * 2, wSum = 2;
+
+                                // Bilateral neighbor weighting (haluskan kulit tanpa memburamkan mata/alis)
+                                for (let dy = -1; dy <= 1; dy++) {
+                                    for (let dx = -1; dx <= 1; dx++) {
+                                        if (dx === 0 && dy === 0) continue;
+                                        const nIdx = ((y + dy) * w + (x + dx)) * 4;
+                                        const diff = Math.abs(src[nIdx] - r0) + Math.abs(src[nIdx + 1] - g0) + Math.abs(src[nIdx + 2] - b0);
+                                        if (diff < 45) {
+                                            const weight = 1 - (diff / 45);
+                                            rSum += src[nIdx] * weight;
+                                            gSum += src[nIdx + 1] * weight;
+                                            bSum += src[nIdx + 2] * weight;
+                                            wSum += weight;
+                                        }
+                                    }
+                                }
+
+                                // Studio Relight Vignette & Key-light boost
+                                const dist = Math.hypot(x - cx, y - cy);
+                                const lightBoost = 1.08 - (dist / maxDist) * 0.16;
+
+                                dst[idx]     = Math.min(255, Math.max(0, (rSum / wSum) * lightBoost + 3));
+                                dst[idx + 1] = Math.min(255, Math.max(0, (gSum / wSum) * lightBoost + 1));
+                                dst[idx + 2] = Math.min(255, Math.max(0, (bSum / wSum) * lightBoost));
+                            }
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                        return resolve(canvas.toDataURL('image/png', 0.96));
+                    }
+
+                    if (activeStyle === 'anime') {
+                        // Bilateral edge-preserving smoothing + soft pastel vibrance + fine ink lines
+                        for (let y = 1; y < h - 1; y++) {
+                            for (let x = 1; x < w - 1; x++) {
+                                const idx = (y * w + x) * 4;
+                                const r0 = src[idx], g0 = src[idx + 1], b0 = src[idx + 2];
+                                let rSum = r0, gSum = g0, bSum = b0, count = 1;
+                                let maxEdge = 0;
+
+                                for (let dy = -1; dy <= 1; dy++) {
+                                    for (let dx = -1; dx <= 1; dx++) {
+                                        if (dx === 0 && dy === 0) continue;
+                                        const nIdx = ((y + dy) * w + (x + dx)) * 4;
+                                        const diff = Math.abs(src[nIdx] - r0) + Math.abs(src[nIdx + 1] - g0) + Math.abs(src[nIdx + 2] - b0);
+                                        if (diff > maxEdge) maxEdge = diff;
+                                        if (diff < 65) {
+                                            rSum += src[nIdx]; gSum += src[nIdx + 1]; bSum += src[nIdx + 2];
+                                            count++;
+                                        }
+                                    }
+                                }
+
+                                if (maxEdge > 135) {
+                                    // Garis tepi halus seperti ilustrasi anime modern
+                                    dst[idx] = Math.round(r0 * 0.35);
+                                    dst[idx + 1] = Math.round(g0 * 0.32);
+                                    dst[idx + 2] = Math.round(b0 * 0.42);
+                                } else {
+                                    const avgR = rSum / count, avgG = gSum / count, avgB = bSum / count;
+                                    const luma = 0.299 * avgR + 0.587 * avgG + 0.114 * avgB;
+                                    dst[idx]     = Math.min(255, Math.max(0, luma + (avgR - luma) * 1.32 + 6));
+                                    dst[idx + 1] = Math.min(255, Math.max(0, luma + (avgG - luma) * 1.28 + 4));
+                                    dst[idx + 2] = Math.min(255, Math.max(0, luma + (avgB - luma) * 1.35 + 10));
+                                }
+                            }
+                        }
+                        ctx.putImageData(imgData, 0, 0);
+                        return resolve(canvas.toDataURL('image/png', 0.96));
+                    }
+
+                    if (activeStyle === 'golden_hour') {
+                        ctx.filter = 'contrast(110%) saturate(130%) brightness(104%)';
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const grad = ctx.createRadialGradient(w * 0.85, h * 0.15, w * 0.05, w * 0.5, h * 0.5, w * 0.9);
+                        grad.addColorStop(0, 'rgba(255, 195, 90, 0.38)');
+                        grad.addColorStop(0.5, 'rgba(255, 130, 60, 0.15)');
+                        grad.addColorStop(1, 'rgba(40, 20, 60, 0.05)');
+                        ctx.globalCompositeOperation = 'screen';
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, w, h);
+                        ctx.globalCompositeOperation = 'source-over';
+                        return resolve(canvas.toDataURL('image/png', 0.96));
+                    }
+
+                    if (activeStyle === 'vintage_90s') {
+                        ctx.filter = 'contrast(96%) saturate(92%) sepia(18%) brightness(104%)';
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const d2 = ctx.getImageData(0, 0, w, h);
+                        for (let i = 0; i < d2.data.length; i += 4) {
+                            const grain = (Math.random() - 0.5) * 16;
+                            d2.data[i] = Math.min(255, Math.max(0, d2.data[i] + grain));
+                            d2.data[i + 1] = Math.min(255, Math.max(0, d2.data[i + 1] + grain));
+                            d2.data[i + 2] = Math.min(255, Math.max(0, d2.data[i + 2] + grain + 6));
+                        }
+                        ctx.putImageData(d2, 0, 0);
+                        return resolve(canvas.toDataURL('image/png', 0.96));
+                    }
+
+                    if (activeStyle === 'hdr_vivid') {
+                        ctx.filter = 'contrast(115%) saturate(124%) brightness(102%)';
+                        ctx.drawImage(img, 0, 0, w, h);
+                        return resolve(canvas.toDataURL('image/png', 0.96));
+                    }
+
+                    // Sketch
+                    const gray = new Float32Array(w * h);
+                    for (let i = 0; i < w * h; i++) {
+                        gray[i] = 0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2];
+                    }
+                    for (let y = 1; y < h - 1; y++) {
+                        for (let x = 1; x < w - 1; x++) {
+                            const gx = -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)]
+                                       - 2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)]
+                                       - gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
+                            const gy = -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)]
+                                       + gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
+                            const edge = Math.min(255, Math.sqrt(gx * gx + gy * gy));
+                            const idx = (y * w + x) * 4;
+                            const shade = Math.max(0, 255 - edge * 1.25) * 0.75 + gray[y * w + x] * 0.25;
+                            dst[idx] = dst[idx + 1] = dst[idx + 2] = Math.min(255, shade);
+                        }
+                    }
+                    ctx.putImageData(imgData, 0, 0);
+                    resolve(canvas.toDataURL('image/png', 0.96));
                 };
                 img.src = dataUrl;
             });
