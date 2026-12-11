@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nano Banana AI Photo Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .checkerboard {
+            background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%), 
+                              linear-gradient(-45deg, #1e293b 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #1e293b 75%), 
+                              linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-yellow-400 text-slate-950 p-2 rounded-xl font-bold">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight">NanoBanana<span class="text-yellow-400">Studio</span></span>
+            </div>
+            <button onclick="toggleModal()" class="text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg border border-slate-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-gear text-yellow-400"></i>
+                <span>Setup Backend</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Sidebar: Controls -->
+        <div class="lg:col-span-4 space-y-6">
+            <!-- Upload Box -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <label class="block text-sm font-medium text-slate-400 mb-3">1. Unggah Foto</label>
+                <div id="dropzone" class="border-2 border-dashed border-slate-700 hover:border-yellow-400 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/50">
+                    <input type="file" id="imageInput" accept="image/*" class="hidden">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-yellow-400 mb-2"></i>
+                    <p class="text-sm font-medium">Klik atau seret foto ke sini</p>
+                    <p class="text-xs text-slate-500 mt-1">JPG, PNG, WEBP (Maks. 4MB)</p>
+                </div>
+            </div>
+
+            <!-- Tools Selection -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <label class="block text-sm font-medium text-slate-400">2. Pilih Fitur AI</label>
+                
+                <div class="grid grid-cols-1 gap-2.5" id="toolButtons">
+                    <button data-tool="remove_bg" class="tool-btn active flex items-center gap-3 p-3 rounded-xl border border-yellow-400/50 bg-yellow-400/10 text-left transition">
+                        <i class="fa-solid fa-eraser text-yellow-400 w-5 text-center"></i>
+                        <div>
+                            <div class="font-semibold text-sm">Hapus Background</div>
+                            <div class="text-xs text-slate-400">Isolasi subjek utama secara otomatis</div>
+                        </div>
+                    </button>
+
+                    <button data-tool="remove_watermark" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
+                        <i class="fa-solid fa-calendar-xmark text-blue-400 w-5 text-center"></i>
+                        <div>
+                            <div class="font-semibold text-sm">Hapus Watermark / Date Stamp</div>
+                            <div class="text-xs text-slate-400">Bersihkan teks, tanggal, atau objek pengganggu</div>
+                        </div>
+                    </button>
+
+                    <button data-tool="upscale" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
+                        <i class="fa-solid fa-expand text-emerald-400 w-5 text-center"></i>
+                        <div>
+                            <div class="font-semibold text-sm">Penambah Resolusi (HD)</div>
+                            <div class="text-xs text-slate-400">Pertajam detail dan hilangkan blur/noise</div>
+                        </div>
+                    </button>
+
+                    <button data-tool="lut" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
+                        <i class="fa-solid fa-palette text-purple-400 w-5 text-center"></i>
+                        <div>
+                            <div class="font-semibold text-sm">Aesthetic LUT & Color Grading</div>
+                            <div class="text-xs text-slate-400">Ubah nuansa warna sinematik</div>
+                        </div>
+                    </button>
+
+                    <button data-tool="filter_ai" class="tool-btn flex items-center gap-3 p-3 rounded-xl border border-slate-800 bg-slate-950/50 hover:border-slate-700 text-left transition">
+                        <i class="fa-solid fa-wand-sparkles text-pink-400 w-5 text-center"></i>
+                        <div>
+                            <div class="font-semibold text-sm">Filter AI Kustom</div>
+                            <div class="text-xs text-slate-400">Ubah gaya foto sesuai perintah teks</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Sub-options -->
+                <div id="lutOptions" class="hidden pt-2">
+                    <label class="block text-xs font-medium text-slate-400 mb-2">Pilih Preset LUT:</label>
+                    <select id="lutPreset" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-yellow-400">
+                        <option value="Kodak Portra 400 warm vintage film look, soft highlights, nostalgic aesthetic">Kodak Portra 400 (Warm Vintage)</option>
+                        <option value="Teal and Orange Hollywood blockbuster cinematic color grading, high contrast">Cinematic Teal & Orange</option>
+                        <option value="Japanese airy pastel aesthetic, bright soft light, clean minimal tones">Japanese Airy Pastel</option>
+                        <option value="Moody dark academia aesthetic, desaturated greens, rich shadows">Moody Dark Academia</option>
+                        <option value="Cyberpunk neon night aesthetic, vibrant magenta and cyan highlights">Cyberpunk Neon Night</option>
+                    </select>
+                </div>
+
+                <div id="customPromptOptions" class="hidden pt-2">
+                    <label class="block text-xs font-medium text-slate-400 mb-2">Instruksi Filter AI:</label>
+                    <textarea id="customPrompt" rows="2" placeholder="Contoh: Ubah menjadi gaya anime studio ghibli, atau tambahkan pencahayaan golden hour..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-yellow-400"></textarea>
+                </div>
+
+                <!-- Process Button -->
+                <button id="processBtn" disabled class="w-full bg-yellow-400 hover:bg-yellow-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-bold py-3.5 px-4 rounded-xl transition flex items-center justify-center gap-2 mt-4 shadow-lg shadow-yellow-400/10">
+                    <i class="fa-solid fa-bolt"></i>
+                    <span>Proses dengan Nano Banana</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Area: Canvas / Preview -->
+        <div class="lg:col-span-8 flex flex-col">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex-grow flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-sm font-medium text-slate-400">Preview Hasil</span>
+                    <div class="flex gap-2">
+                        <button id="toggleCompareBtn" class="hidden text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                            <i class="fa-solid fa-eye mr-1"></i> Tahan untuk Lihat Asli
+                        </button>
+                        <a id="downloadBtn" download="nanobanana-edit.png" class="hidden text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg transition">
+                            <i class="fa-solid fa-download mr-1"></i> Unduh Foto
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Image Display Container -->
+                <div class="relative flex-grow min-h-[400px] rounded-xl checkerboard border border-slate-800 overflow-hidden flex items-center justify-center p-4">
+                    
+                    <!-- Empty State -->
+                    <div id="emptyState" class="text-center text-slate-500">
+                        <i class="fa-regular fa-image text-5xl mb-3 opacity-50"></i>
+                        <p class="text-sm">Belum ada foto yang dipilih</p>
+                    </div>
+
+                    <!-- Preview Image -->
+                    <img id="previewImage" class="hidden max-h-[600px] w-auto object-contain rounded-lg shadow-2xl" alt="Preview">
+
+                    <!-- Loading Overlay -->
+                    <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center z-10">
+                        <div class="w-12 h-12 border-4 border-yellow-400 border-t-transparent rounded-full animate-spin mb-4"></div>
+                        <p class="font-semibold text-yellow-400 animate-pulse">Nano Banana sedang meracik piksel...</p>
+                        <p class="text-xs text-slate-400 mt-1">Proses ini memakan waktu sekitar 5-15 detik</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Setup Google Apps Script URL -->
+    <div id="setupModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-lg">Konfigurasi Backend</h3>
+                <button onclick="toggleModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+                Masukkan URL Web App dari Google Apps Script yang sudah kamu deploy. URL ini akan disimpan di browser perangkatmu.
+            </p>
+            <div>
+                <label class="block text-xs font-medium text-slate-300 mb-1">Google Apps Script Web App URL</label>
+                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-yellow-400">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="saveGasUrl()" class="bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition">Simpan URL</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // GANTI URL DEFAULT INI JIKA INGIN TEMANMU LANGSUNG PAKAI TANPA INPUT MANUAL
+        const DEFAULT_GAS_URL = ""; 
+
+        let currentTool = 'remove_bg';
+        let originalBase64 = null;
+        let originalMimeType = null;
+        let resultDataUrl = null;
+
+        // Elements
+        const dropzone = document.getElementById('dropzone');
+        const imageInput = document.getElementById('imageInput');
+        const previewImage = document.getElementById('previewImage');
+        const emptyState = document.getElementById('emptyState');
+        const processBtn = document.getElementById('processBtn');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const toggleCompareBtn = document.getElementById('toggleCompareBtn');
+        const gasUrlInput = document.getElementById('gasUrlInput');
+
+        // Init GAS URL
+        gasUrlInput.value = localStorage.getItem('gas_web_app_url') || DEFAULT_GAS_URL;
+
+        function toggleModal() {
+            document.getElementById('setupModal').classList.toggle('hidden');
+        }
+
+        function saveGasUrl() {
+            const url = gasUrlInput.value.trim();
+            localStorage.setItem('gas_web_app_url', url);
+            toggleModal();
+            alert('URL Backend berhasil disimpan!');
+        }
+
+        // Tool Selection Logic
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tool-btn').forEach(b => {
+                    b.classList.remove('active', 'border-yellow-400/50', 'bg-yellow-400/10');
+                    b.classList.add('border-slate-800', 'bg-slate-950/50');
+                });
+                btn.classList.add('active', 'border-yellow-400/50', 'bg-yellow-400/10');
+                btn.classList.remove('border-slate-800', 'bg-slate-950/50');
+                
+                currentTool = btn.dataset.tool;
+                
+                document.getElementById('lutOptions').classList.toggle('hidden', currentTool !== 'lut');
+                document.getElementById('customPromptOptions').classList.toggle('hidden', currentTool !== 'filter_ai');
+            });
+        });
+
+        // Upload Logic
+        dropzone.addEventListener('click', () => imageInput.click());
+        dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-yellow-400'); });
+        dropzone.addEventListener('dragleave', () => dropzone.classList.remove('border-yellow-400'));
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('border-yellow-400');
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        });
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) return alert('Harap unggah file gambar.');
+            if (file.size > 4 * 1024 * 1024) return alert('Ukuran gambar maksimal 4MB agar stabil di Google Apps Script.');
+
+            originalMimeType = file.type;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const fullDataUrl = e.target.result;
+                originalBase64 = fullDataUrl.split(',')[1];
+                
+                previewImage.src = fullDataUrl;
+                previewImage.classList.remove('hidden');
+                emptyState.classList.add('hidden');
+                processBtn.disabled = false;
+                downloadBtn.classList.add('hidden');
+                toggleCompareBtn.classList.add('hidden');
+                resultDataUrl = null;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Compare Before/After Hold Button
+        toggleCompareBtn.addEventListener('mousedown', () => {
+            if (originalBase64) previewImage.src = `data:${originalMimeType};base64,${originalBase64}`;
+        });
+        toggleCompareBtn.addEventListener('mouseup', () => {
+            if (resultDataUrl) previewImage.src = resultDataUrl;
+        });
+        toggleCompareBtn.addEventListener('touchstart', () => {
+            if (originalBase64) previewImage.src = `data:${originalMimeType};base64,${originalBase64}`;
+        });
+        toggleCompareBtn.addEventListener('touchend', () => {
+            if (resultDataUrl) previewImage.src = resultDataUrl;
+        });
+
+        // Process Image via Google Apps Script
+        processBtn.addEventListener('click', async () => {
+            const gasUrl = localStorage.getItem('gas_web_app_url') || DEFAULT_GAS_URL;
+            if (!gasUrl) {
+                toggleModal();
+                return alert('Silakan masukkan URL Google Apps Script terlebih dahulu.');
+            }
+
+            let extraParam = '';
+            if (currentTool === 'lut') extraParam = document.getElementById('lutPreset').value;
+            if (currentTool === 'filter_ai') {
+                extraParam = document.getElementById('customPrompt').value.trim();
+                if (!extraParam) return alert('Silakan isi instruksi filter AI.');
+            }
+
+            loadingOverlay.classList.remove('hidden');
+            processBtn.disabled = true;
+
+            try {
+                // Menggunakan text/plain untuk menghindari preflight CORS OPTIONS di Google Apps Script
+                const response = await fetch(gasUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        imageBase64: originalBase64,
+                        mimeType: originalMimeType,
+                        tool: currentTool,
+                        extraParam: extraParam
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.status === 'success' && data.imageBase64) {
+                    resultDataUrl = `data:${data.mimeType || 'image/png'};base64,${data.imageBase64}`;
+                    previewImage.src = resultDataUrl;
+                    downloadBtn.href = resultDataUrl;
+                    downloadBtn.classList.remove('hidden');
+                    toggleCompareBtn.classList.remove('hidden');
+                } else {
+                    alert('Gagal memproses gambar: ' + (data.message || 'Kesalahan tidak diketahui'));
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Terjadi kesalahan jaringan saat menghubungi Google Apps Script. Pastikan deployment diatur ke "Anyone".');
+            } finally {
+                loadingOverlay.classList.add('hidden');
+                processBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
