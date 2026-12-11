@@ -6,10 +6,10 @@
     <title>Nano Banana AI Photo Studio</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Library AI Hapus Background Gratis & Akurat Langsung di Browser -->
+    <!-- Google MediaPipe Tasks Vision untuk Hapus Background Cepat & Stabil di GitHub Pages -->
     <script type="module">
-        import { removeBackground } from 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm';
-        window.imglyRemoveBackground = removeBackground;
+        import { ImageSegmenter, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+        window.MediaPipeVision = { ImageSegmenter, FilesetResolver };
     </script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
@@ -177,7 +177,7 @@
                     <div id="loadingOverlay" class="hidden absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
                         <div class="w-12 h-12 border-4 border-amber-400/30 border-t-amber-400 rounded-full animate-spin mb-4"></div>
                         <p id="loadingText" class="text-sm font-semibold text-white">Sedang memproses foto dengan AI...</p>
-                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Untuk hapus background pertama kali, browser akan mengunduh model AI (~15 detik).</p>
+                        <p class="text-xs text-slate-400 mt-1 max-w-xs">Pemrosesan pertama kali mengunduh model AI ringan (~3-5 detik).</p>
                     </div>
                 </div>
             </div>
@@ -212,6 +212,7 @@
         let originalBase64 = '';
         let originalMimeType = 'image/jpeg';
         let resultDataUrl = '';
+        let segmenterInstance = null;
 
         const dropZone = document.getElementById('dropZone');
         const imageInput = document.getElementById('imageInput');
@@ -354,14 +355,9 @@
             processBtn.disabled = true;
 
             try {
-                // 1. HAPUS BACKGROUND LANGSUNG DI BROWSER
+                // 1. HAPUS BACKGROUND LANGSUNG DI BROWSER MENGGUNAKAN MEDIAPIPE AI
                 if (currentTool === 'remove_bg') {
-                    if (!window.imglyRemoveBackground) {
-                        throw new Error("Library AI sedang dimuat oleh browser, tunggu 3 detik lalu klik Proses lagi.");
-                    }
-                    const imgBlob = await (await fetch(`data:${originalMimeType};base64,${originalBase64}`)).blob();
-                    const resultBlob = await window.imglyRemoveBackground(imgBlob);
-                    resultDataUrl = await blobToDataURL(resultBlob);
+                    resultDataUrl = await removeBackgroundLocal(`data:${originalMimeType};base64,${originalBase64}`);
                     showResult(resultDataUrl);
                     return;
                 }
@@ -424,11 +420,67 @@
             showNotification('Foto berhasil diproses!', false);
         }
 
-        function blobToDataURL(blob) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result);
-                reader.readAsDataURL(blob);
+        // Hapus Background menggunakan Google MediaPipe Image Segmenter (dengan Dynamic Import fallback)
+        async function removeBackgroundLocal(dataUrl) {
+            if (!window.MediaPipeVision) {
+                const mod = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm');
+                window.MediaPipeVision = { ImageSegmenter: mod.ImageSegmenter, FilesetResolver: mod.FilesetResolver };
+            }
+
+            if (!segmenterInstance) {
+                const vision = await window.MediaPipeVision.FilesetResolver.forVisionTasks(
+                    'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm'
+                );
+                segmenterInstance = await window.MediaPipeVision.ImageSegmenter.createFromOptions(vision, {
+                    baseOptions: {
+                        modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite',
+                        delegate: 'CPU'
+                    },
+                    runningMode: 'IMAGE',
+                    outputCategoryMask: true,
+                    outputConfidenceMasks: true
+                });
+            }
+
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const result = segmenterInstance.segment(img);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+
+                        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        const pixels = imageData.data;
+
+                        // Gunakan confidence mask background (index 0) untuk tepi halus
+                        if (result.confidenceMasks && result.confidenceMasks.length > 0) {
+                            const bgConfidence = result.confidenceMasks[0].getAsFloat32Array();
+                            for (let i = 0; i < bgConfidence.length; i++) {
+                                const subjectAlpha = Math.max(0, Math.min(1, 1 - bgConfidence[i]));
+                                // Perhalus kontras alpha agar potongan subjek rapi
+                                const smoothAlpha = subjectAlpha < 0.2 ? 0 : (subjectAlpha > 0.8 ? 1 : (subjectAlpha - 0.2) / 0.6);
+                                pixels[i * 4 + 3] = Math.round(smoothAlpha * 255);
+                            }
+                        } else if (result.categoryMask) {
+                            const mask = result.categoryMask.getAsUint8Array();
+                            for (let i = 0; i < mask.length; i++) {
+                                if (mask[i] === 0) pixels[i * 4 + 3] = 0;
+                            }
+                        }
+
+                        ctx.putImageData(imageData, 0, 0);
+                        result.close();
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch (e) {
+                        reject(e);
+                    }
+                };
+                img.onerror = () => reject(new Error('Gagal memuat gambar ke kanvas.'));
+                img.src = dataUrl;
             });
         }
 
